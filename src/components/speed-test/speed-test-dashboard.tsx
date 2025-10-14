@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import type { TestResult } from "@/types";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,7 +8,9 @@ import { StartTestView } from "./start-test-view";
 import { TestInProgressView } from "./test-in-progress-view";
 import { TestResultsView } from "./test-results-view";
 import { TestHistory } from "../history/test-history";
+import { DownloadEstimator } from "../estimator/download-estimator";
 import { Card, CardContent } from "../ui/card";
+import { Calculator, Clock, History } from "lucide-react";
 
 type TestStatus = "idle" | "testing-download" | "testing-upload" | "testing-ping" | "finished";
 
@@ -18,9 +20,9 @@ export function SpeedTestDashboard() {
   const [history, setHistory] = useLocalStorage<TestResult[]>("netspeedx-history", []);
   const [currentDownload, setCurrentDownload] = useState(0);
   const [currentUpload, setCurrentUpload] = useState(0);
-  const [customFileSize, setCustomFileSize] = useState<number | undefined>();
   
   const isTesting = testStatus !== 'idle' && testStatus !== 'finished';
+  const latestResult = history.length > 0 ? history[0] : null;
 
   const runTestPhase = (duration: number, onProgress: (speed: number) => void, onComplete: (history: {time: number, speed: number}[]) => void) => {
     let history: {time: number, speed: number}[] = [];
@@ -48,12 +50,11 @@ export function SpeedTestDashboard() {
     return () => clearInterval(interval);
   };
 
-  const handleStartTest = useCallback((fileSize?: number) => {
+  const handleStartTest = useCallback(() => {
     setTestStatus("testing-download");
     setResults(null);
     setCurrentDownload(0);
     setCurrentUpload(0);
-    setCustomFileSize(fileSize);
 
     let downloadHistory: {time: number, speed: number}[] = [];
     let uploadHistory: {time: number, speed: number}[] = [];
@@ -102,7 +103,7 @@ export function SpeedTestDashboard() {
       case "testing-ping":
         return <TestInProgressView downloadSpeed={currentDownload} uploadSpeed={currentUpload} phase={testStatus.split('-')[1] as 'download' | 'upload' | 'ping'} />;
       case "finished":
-        return results ? <TestResultsView results={results} onRetest={handleStartTest} customFileSize={customFileSize} /> : <StartTestView onStartTest={handleStartTest} isTesting={isTesting} />;
+        return results ? <TestResultsView results={results} onRetest={handleStartTest} /> : <StartTestView onStartTest={handleStartTest} isTesting={isTesting} />;
       default:
         return null;
     }
@@ -110,9 +111,10 @@ export function SpeedTestDashboard() {
 
   return (
     <Tabs defaultValue="test" className="w-full max-w-5xl">
-      <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto bg-card/50 border border-white/10">
-        <TabsTrigger value="test">Speed Test</TabsTrigger>
-        <TabsTrigger value="history">History</TabsTrigger>
+      <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto bg-card/50 border border-white/10">
+        <TabsTrigger value="test"><Clock className="mr-2" />Speed Test</TabsTrigger>
+        <TabsTrigger value="history"><History className="mr-2" />History</TabsTrigger>
+        <TabsTrigger value="estimator"><Calculator className="mr-2" />Estimator</TabsTrigger>
       </TabsList>
       <TabsContent value="test" className="mt-6">
         <Card className="border-none bg-transparent shadow-none">
@@ -123,6 +125,9 @@ export function SpeedTestDashboard() {
       </TabsContent>
       <TabsContent value="history" className="mt-6">
         <TestHistory history={history} setHistory={setHistory} />
+      </TabsContent>
+      <TabsContent value="estimator" className="mt-6">
+        <DownloadEstimator latestResult={latestResult} />
       </TabsContent>
     </Tabs>
   );

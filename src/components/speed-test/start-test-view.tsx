@@ -1,25 +1,21 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Play, FileBox } from "lucide-react";
+import { Play } from "lucide-react";
 
 interface StartTestViewProps {
-  onStartTest: (fileSize?: number) => void;
+  onStartTest: () => void;
   isTesting: boolean;
 }
 
 export function StartTestView({ onStartTest, isTesting }: StartTestViewProps) {
   const handleStart = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const customSize = formData.get("customSize") as string;
-    onStartTest(customSize ? parseFloat(customSize) : undefined);
+    onStartTest();
   };
   
   return (
-    <div className="flex flex-col items-center justify-center text-center p-8 w-full max-w-2xl mx-auto glassmorphism rounded-xl">
+    <div className="flex flex-col items-center justify-center text-center p-8 w-full max-w-2xl mx-auto glassmorphism rounded-xl min-h-[400px]">
       <h2 className="text-4xl md:text-5xl font-bold font-headline text-foreground mb-2">
         Test Your Internet Speed
       </h2>
@@ -37,25 +33,6 @@ export function StartTestView({ onStartTest, isTesting }: StartTestViewProps) {
           <Play className="h-12 w-12" fill="currentColor" />
           <span className="sr-only">Start Test</span>
         </Button>
-
-        <div className="w-full max-w-sm space-y-2 text-left">
-          <Label htmlFor="customSize" className="flex items-center gap-2 text-muted-foreground">
-            <FileBox className="h-4 w-4" />
-            Estimate Download Time (Optional)
-          </Label>
-          <div className="flex items-center gap-2">
-            <Input
-              type="number"
-              id="customSize"
-              name="customSize"
-              placeholder="e.g., 1024"
-              className="bg-background/50"
-              disabled={isTesting}
-            />
-            <span className="text-sm text-muted-foreground">MB</span>
-          </div>
-          <p className="text-xs text-muted-foreground px-1">Enter a file size to see how long it would take to download.</p>
-        </div>
       </form>
     </div>
   );
