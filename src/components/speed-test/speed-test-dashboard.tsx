@@ -113,8 +113,8 @@ export function SpeedTestDashboard() {
     <Tabs defaultValue="test" className="w-full max-w-5xl">
       <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto bg-card/50 border border-white/10">
         <TabsTrigger value="test"><Clock className="mr-2" />Speed Test</TabsTrigger>
-        <TabsTrigger value="history"><History className="mr-2" />History</TabsTrigger>
         <TabsTrigger value="estimator"><Calculator className="mr-2" />Estimator</TabsTrigger>
+        <TabsTrigger value="history"><History className="mr-2" />History</TabsTrigger>
       </TabsList>
       <TabsContent value="test" className="mt-6">
         <Card className="border-none bg-transparent shadow-none">
@@ -123,11 +123,11 @@ export function SpeedTestDashboard() {
           </CardContent>
         </Card>
       </TabsContent>
+       <TabsContent value="estimator" className="mt-6">
+        <DownloadEstimator latestResult={latestResult} />
+      </TabsContent>
       <TabsContent value="history" className="mt-6">
         <TestHistory history={history} setHistory={setHistory} />
-      </TabsContent>
-      <TabsContent value="estimator" className="mt-6">
-        <DownloadEstimator latestResult={latestResult} />
       </TabsContent>
     </Tabs>
   );
