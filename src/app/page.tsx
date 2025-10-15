@@ -1,9 +1,21 @@
+"use client";
+
+import { useEffect } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { LiveBackground } from "@/components/layout/live-background";
 import { SpeedTestDashboard } from "@/components/speed-test/speed-test-dashboard";
 
 export default function Home() {
+  useEffect(() => {
+    try {
+      // @ts-ignore
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (err) {
+      console.error(err);
+    }
+  }, []);
+
   return (
     <div className="relative flex min-h-screen w-full flex-col items-center overflow-x-hidden">
       <LiveBackground />
@@ -12,15 +24,14 @@ export default function Home() {
         <SpeedTestDashboard />
         <div className="my-8">
           {/* AdSense Ad Unit */}
-          <ins className="adsbygoogle"
-               style={{ display: "block" }}
-               data-ad-client="ca-pub-1650786742694280"
-               data-ad-slot="5122718742"
-               data-ad-format="auto"
-               data-full-width-responsive="true"></ins>
-          <script>
-               (adsbygoogle = window.adsbygoogle || []).push({});
-          </script>
+          <ins
+            className="adsbygoogle"
+            style={{ display: "block" }}
+            data-ad-client="ca-pub-1650786742694280"
+            data-ad-slot="5122718742"
+            data-ad-format="auto"
+            data-full-width-responsive="true"
+          ></ins>
         </div>
       </main>
       <Footer />
