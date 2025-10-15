@@ -15,7 +15,7 @@ export default function Home() {
           <ins className="adsbygoogle"
                style={{ display: "block" }}
                data-ad-client="ca-pub-1650786742694280"
-               data-ad-slot="YOUR_AD_SLOT_ID" // TODO: Replace with your ad slot ID
+               data-ad-slot="5122718742"
                data-ad-format="auto"
                data-full-width-responsive="true"></ins>
           <script>
