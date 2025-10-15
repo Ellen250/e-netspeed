@@ -11,8 +11,15 @@ import { TestHistory } from "../history/test-history";
 import { DownloadEstimator } from "../estimator/download-estimator";
 import { Card, CardContent } from "../ui/card";
 import { Calculator, Clock, History } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 
 type TestStatus = "idle" | "testing-download" | "testing-upload" | "testing-ping" | "finished";
+
+const contentVariants = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -20 },
+};
 
 export function SpeedTestDashboard() {
   const [testStatus, setTestStatus] = useState<TestStatus>("idle");
@@ -95,18 +102,25 @@ export function SpeedTestDashboard() {
   }, [setHistory]);
 
   const renderContent = () => {
-    switch (testStatus) {
-      case "idle":
-        return <StartTestView onStartTest={handleStartTest} isTesting={isTesting} />;
-      case "testing-download":
-      case "testing-upload":
-      case "testing-ping":
-        return <TestInProgressView downloadSpeed={currentDownload} uploadSpeed={currentUpload} phase={testStatus.split('-')[1] as 'download' | 'upload' | 'ping'} />;
-      case "finished":
-        return results ? <TestResultsView results={results} onRetest={handleStartTest} /> : <StartTestView onStartTest={handleStartTest} isTesting={isTesting} />;
-      default:
-        return null;
-    }
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={testStatus}
+          variants={contentVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+        >
+          {testStatus === "idle" && <StartTestView onStartTest={handleStartTest} isTesting={isTesting} />}
+          {(testStatus === "testing-download" || testStatus === "testing-upload" || testStatus === "testing-ping") && (
+            <TestInProgressView downloadSpeed={currentDownload} uploadSpeed={currentUpload} phase={testStatus.split('-')[1] as 'download' | 'upload' | 'ping'} />
+          )}
+          {testStatus === "finished" && results && <TestResultsView results={results} onRetest={handleStartTest} />}
+          {testStatus === "finished" && !results && <StartTestView onStartTest={handleStartTest} isTesting={isTesting} />}
+        </motion.div>
+      </AnimatePresence>
+    );
   };
 
   return (
@@ -124,10 +138,14 @@ export function SpeedTestDashboard() {
         </Card>
       </TabsContent>
        <TabsContent value="estimator" className="mt-6">
-        <DownloadEstimator latestResult={latestResult} />
+        <motion.div initial="initial" animate="animate" variants={contentVariants} transition={{ duration: 0.5, ease: "easeInOut" }}>
+          <DownloadEstimator latestResult={latestResult} />
+        </motion.div>
       </TabsContent>
       <TabsContent value="history" className="mt-6">
-        <TestHistory history={history} setHistory={setHistory} />
+        <motion.div initial="initial" animate="animate" variants={contentVariants} transition={{ duration: 0.5, ease: "easeInOut" }}>
+          <TestHistory history={history} setHistory={setHistory} />
+        </motion.div>
       </TabsContent>
     </Tabs>
   );
