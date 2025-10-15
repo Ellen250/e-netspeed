@@ -22,7 +22,7 @@ export default function Home() {
       <Header />
       <main className="z-10 flex w-full flex-1 flex-col items-center p-4 md:p-8 mt-16">
         <SpeedTestDashboard />
-        <div className="my-8">
+        <div className="my-8 w-full max-w-5xl">
           {/* AdSense Ad Unit */}
           <ins
             className="adsbygoogle"
